@@ -4,8 +4,12 @@
  * drawing below is used.
  */
 export default function RobotArt({ src = '', alt = '', className = '' }) {
-  if (src) {
-    return <img src={src} alt={alt} className={className} loading="lazy" decoding="async" />
+  const resolved =
+    src && src.startsWith('/') && !src.startsWith('//')
+      ? `${import.meta.env.BASE_URL}${src.slice(1)}`
+      : src
+  if (resolved) {
+    return <img src={resolved} alt={alt} className={className} loading="lazy" decoding="async" />
   }
 
   return (

@@ -25,7 +25,7 @@ export function SiteSettingsProvider({ children }) {
   useEffect(() => {
     const link = document.querySelector('link[rel="icon"]')
     if (!link) return
-    link.href = settings.logoUrl || '/favicon.svg'
+    link.href = settings.logoUrl || `${import.meta.env.BASE_URL}favicon.svg`
   }, [settings.logoUrl])
 
   const value = useMemo(
