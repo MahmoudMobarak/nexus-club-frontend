@@ -2,16 +2,48 @@
 
 **Think Beyond. Create What's Next.**
 
-A complete, responsive web application for Nexus Club, the student-led innovation club for Grades 7–13. Public pages explain the club and take registrations. Signed-in members get settings and members-only events. Student leaders get a permission-gated workspace. Administrators and teacher advisors get a full admin page.
+Nexus Club is the student-led innovation community at The Westminster School, Dubai, for
+Grades 7–13. This repository holds the club website: a public site, a membership
+registration form, an event sign-up system, a leader workspace and an admin page.
 
-- React 18 + Vite + Tailwind CSS + Lucide icons
-- Firebase Authentication (school Google / Microsoft SSO) + Cloud Firestore (v10 modular SDK)
-- Static build, ready for Cloudflare Pages
-- No custom passwords anywhere: school SSO only
+- Live site: <https://mahmoudmobarak.github.io/nexus-club-frontend/>
+- Repository: <https://github.com/MahmoudMobarak/nexus-club-frontend>
 
 ---
 
-## 1. Quick start
+## 1. What the site does
+
+| Area | What it does |
+| --- | --- |
+| Public pages | Explain the club, show events, activities, leaders, awards and contact details |
+| Membership registration | A long form that saves a request for review |
+| Event sign-up | Open events take name, school email, Comp ID and grade; members-only events need an approved member |
+| Sign-in | Microsoft sign-in for school accounts, username and password for other accounts |
+| Leader workspace | Tools that student leaders can open only with permission |
+| Admin page | Full control: requests, members, events, rosters, content, About page text, photos, logo, inbox |
+
+The site starts with **no sample events, activities, photos or awards**. Each empty section
+shows a short "not added yet" message until the team adds real content.
+
+---
+
+## 2. Technology
+
+| Piece | Version | Why |
+| --- | --- | --- |
+| React | 18 | User interface |
+| Vite | 5 | Dev server and build |
+| Tailwind CSS | 3 | Styling and the design tokens |
+| React Router | 6 | Page routes |
+| Firebase | 10 | Sign-in (Authentication) and database (Firestore) |
+| Lucide React | 0.454 | Icons |
+
+There is no backend server. The browser talks to Firebase directly, and `firestore.rules`
+decides who may read or write each collection.
+
+---
+
+## 3. Quick start
 
 ```bash
 npm install
@@ -19,175 +51,284 @@ cp .env.example .env      # Windows: copy .env.example .env
 npm run dev               # http://127.0.0.1:5173
 ```
 
-### Demo mode (no Firebase needed)
+You do not need Firebase to look at the site. With an empty `.env`, the app runs in
+**preview mode** (also called demo mode). All data then lives in your browser.
 
-With an empty `.env`, the app runs in **demo mode**: all data lives in your browser
-(`localStorage`, key `nexus:data:v1`). Every page, form and permission check works, so
-you can review and train without a Firebase project.
+### Preview mode
 
-Open **Sign in** and choose one of the seeded accounts:
+- Data is kept in `localStorage` under the key `nexus:data:v2`.
+- A gold strip at the top says "Preview mode · sample data · connect Firebase to go live".
+- Press **Sign in** on any page, then use the small link **"Sign in using a username and
+  password"**. Type one of the usernames below and any password of 4 characters or more.
 
-| Account | Role | What it shows |
+| Username | Role | What you can see |
 | --- | --- | --- |
-| `admin@demo.nexusclub` | Administrator | Every admin tool and permission |
-| `advisor@demo.nexusclub` | Teacher advisor | Same access, school-oversight view |
-| `leader@demo.nexusclub` | Student leader | Events, activities and rosters only |
-| `member@demo.nexusclub` | Member | Members-only events and member settings |
-| `applicant@demo.nexusclub` | Pending applicant | Can apply and join open events only |
+| `admin` | Administrator | Every admin tool |
+| `advisor` | Teacher advisor | Same access, with school oversight |
+| `leader` | Student leader | Events, activities, rosters, content (per permissions) |
+| `member` | Member | Members-only events |
+| `applicant` | Pending applicant | Open events only |
 
-Reset or reseed the demo data in **Member settings → Demo data → Reset sample data**.
-
-A gold strip at the top of the site says **Preview mode** whenever Firebase is not configured.
+The full email also works, for example `admin@demo.nexusclub`.
 
 ---
 
-## 2. Directory structure
+## 4. Design
 
-```
-.
-├── index.html
-├── package.json
-├── vite.config.js
-├── tailwind.config.js          # custom navy / cyan / gold theme
-├── postcss.config.js
-├── firebase.json               # Firestore rules + optional hosting
-├── firestore.rules             # production security rules
-├── .env.example
-├── public/
-│   ├── _redirects              # SPA rewrite for Cloudflare Pages
-│   └── favicon.svg
-└── src/
-    ├── main.jsx
-    ├── App.jsx                 # routes
-    ├── index.css               # base styles, cards, fields, hero effects
-    ├── context/
-    │   ├── AuthContext.jsx     # SSO, member record, role + permission helpers
-    │   └── SiteSettingsContext.jsx  # public logo and favicon
-    ├── lib/
-    │   ├── firebase.js         # Firebase init (or demo fallback)
-    │   ├── api.js              # one data layer for Firestore and demo mode
-    │   ├── constants.js        # club facts, roles, permissions, options
-    │   └── utils.js            # dates, validation, CSV, helpers
-    ├── data/
-    │   ├── content.js          # long-form copy for Home
-    │   ├── aboutDefaults.js    # default text for every About page block
-    │   └── seed.js             # sample events, members, awards, leader cards
-    ├── hooks/
-    │   └── useUpcomingEvents.js  # shared upcoming-events list
-    ├── components/
-    │   ├── AboutEditor.jsx     # admin editor for the About page text
-    │   ├── RobotArt.jsx        # robot artwork, or the built-in drawing
-    │   ├── PhotoUpload.jsx     # safeguarded photo upload dialog
-    │   ├── PhotosPanel.jsx     # admin photo approval
-    │   ├── BrandingPanel.jsx    # admin logo upload / link
-    │   ├── ClubLogo.jsx        # uploaded logo or default mark
-    │   ├── Layout.jsx          # navbar + footer + skip link
-    │   ├── Navbar.jsx          # nav, user menu, settings gear, mobile drawer
-    │   ├── Footer.jsx          # safeguarding notice, contacts
-    │   ├── SignInModal.jsx     # Google / Microsoft SSO
-    │   ├── ProtectedRoute.jsx  # /admin and /leader route guards
-    │   ├── ui.jsx              # buttons, cards, fields, modal, tabs, hero
-    │   └── panels.jsx          # admin/leader modules (shared)
-    └── pages/
-        ├── Home.jsx            ├── Leaders.jsx
-        ├── About.jsx           ├── HallOfFame.jsx
-        ├── Apply.jsx           ├── Contact.jsx
-        ├── Events.jsx          ├── Settings.jsx
-        ├── Activities.jsx      ├── Leader.jsx
-        ├── NotFound.jsx        └── Admin.jsx
-```
-
----
-
-## 3. Design system
-
-Defined in `tailwind.config.js`, so you can change it in one place.
+The whole site uses one theme: **deep navy blue with liquid glass panels**.
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `navy-900` | `#0A192F` | Hero, navbar, footer, dashboards |
-| `navy-700` | `#112240` | Dark cards and panels |
-| `navy-500` | `#1D3557` | Secondary slate navy |
-| `accent-400` | `#38BDF8` | Buttons, active tabs, icons, focus |
-| `accent-500` | `#0EA5E9` | Primary buttons, links on light |
-| `gold` | `#F59E0B` | Hall of Fame, awards, featured callouts |
-| `mist` | `#F8FAFC` | Light page background |
-| `ink` | `#0F172A` | Body text on light surfaces |
+| `navy-950` | `#071122` | Page top |
+| `navy-900` | `#0A192F` | Main navy, navbar, footer |
+| `navy-800` | `#112240` | Dark cards |
+| `navy-500` | `#1D3557` | Secondary navy |
+| `accent-400` | `#38BDF8` | Cyan: buttons, links, focus rings |
+| `accent-500` | `#0EA5E9` | Cyan, darker |
+| `gold` | `#F59E0B` | Awards and featured callouts |
 
-Typography is **Plus Jakarta Sans** (headings and UI) with **Inter** as a fallback, loaded
-from Google Fonts in `index.html`. Light reading surfaces use `#0F172A` text on white or
-off-white for WCAG AA contrast. All inputs have visible focus rings, and motion respects
-`prefers-reduced-motion`.
-
-### Responsive behaviour
-
-Checked at 320, 360, 768, 1024 and 1440 px wide.
-
-- Navigation links collapse into a menu below 1024 px. The logo, avatar and apply button stay.
-- Admin and leader tables become stacked cards on phones and stay tables from 768 px. Low-priority
-  columns hide on tablets so nothing scrolls sideways.
-- Admin tabs scroll on phones and wrap onto two rows from 640 px.
-- Dialogs cap their height at the screen and scroll inside, so the buttons stay reachable.
-- Form fields use 16 px text on phones, which stops iOS Safari from zooming the page.
-- Long emails and titles truncate or wrap. No page scrolls sideways at any width.
+- The page background is a navy gradient with soft cyan glows. It is set once in
+  `src/index.css` on the `.app-glass` class, which wraps every page in `Layout.jsx`.
+- Light cards, tables and form fields turn into glass automatically: blurred, see-through
+  panels with a soft light edge. Text switches to white and light grey. You do not need to
+  restyle a new page by hand.
+- Headings use **Plus Jakarta Sans**. Body text uses **Inter**.
+- Colours meet WCAG AA contrast. All inputs show a focus ring. Motion respects
+  `prefers-reduced-motion`.
 
 ---
 
-## 4. Firebase setup
+## 5. Pages and routes
 
-### 4.1 Create the project
+| Route | Who can open it | What is there |
+| --- | --- | --- |
+| `/` | Everyone | About page (the main page) |
+| `/about` | Everyone | The same About page |
+| `/register` | Everyone | Membership registration form |
+| `/apply` | Everyone | Sends you to `/register` |
+| `/events` | Everyone | Event list, filters, search, sign-up |
+| `/activities` | Everyone | Archive of past activities |
+| `/leaders` | Everyone | Club leaders and open positions |
+| `/hall-of-fame` | Everyone | Awards and competition results |
+| `/contact` | Everyone | Contact details and message form |
+| `/leader` | Approved leader, admin or advisor | Leader workspace |
+| `/admin` | Admin or advisor only | Admin page |
+| `/settings` | Nobody | Sends you to `/` (the page is closed) |
+| anything else | Everyone | "Page not found" page |
 
-1. Go to <https://console.firebase.google.com> → **Add project**.
-2. Add a **Web app** (`</>` icon). Copy the config values into `.env`.
-3. **Build → Authentication → Get started**.
-4. Enable **Google** and **Microsoft** sign-in providers.
-   - Google: add a support email.
-   - Microsoft: create an app registration in Microsoft Entra ID (Azure AD), add the
-     redirect URI shown in the Firebase console, then paste the client ID and secret.
-5. **Build → Firestore Database → Create database** (production mode, region close to Dubai,
-   for example `asia-south1` or `europe-west1`).
-6. Add your site domains under **Authentication → Settings → Authorized domains**
-   (`localhost`, `your-project.pages.dev`, and the school domain if used).
+The top menu is: About · Events · Activities · Membership Registration · Leaders ·
+Hall of Fame · Contact.
 
-### 4.2 Environment variables
+**Member settings** in the user menu does not open a page. It shows a small pop-up that
+says "You need to be a member", with **Register** and **Sign in** buttons. Members-only
+events show the same kind of message.
+
+---
+
+## 6. Sign-in and accounts
+
+Press **Sign in**. The pop-up has two ways in:
+
+1. **Sign in with Microsoft** — for school accounts. This needs Firebase.
+2. **Sign in using a username and password** — small link under the Microsoft button.
+
+How the app chooses:
+
+- If the input looks like a school email, the app tells you to use Microsoft instead.
+- In preview mode, the username must be one of the five demo accounts. The password can be
+  any 4 or more characters. No real password is checked.
+- With Firebase connected, a non-school email uses Firebase email and password sign-in if
+  that account exists.
+
+### Roles
+
+| Role | Meaning |
+| --- | --- |
+| `member` | Approved club member |
+| `leader` | Student leader with selected permissions |
+| `admin` | Full access |
+| `advisor` | Teacher advisor, full access with school oversight |
+
+### Permissions for leaders
+
+Each permission opens one leader workspace module and one database rule:
+
+`canManageEvents` · `canManageNews` · `canManageActivities` · `canManageHallOfFame` ·
+`canViewRegistrations` · `canReviewApplications`
+
+An admin or advisor already has every permission.
+
+---
+
+## 7. The forms
+
+### 7.1 Membership registration (`/register`)
+
+A long form in this order:
+
+1. **Club rules** — read them first. The member rules and the leader rules open in small
+   panels.
+2. **Your details** — full name, current class, **Comp ID**, grade, **school email**,
+   parent phone number, your phone number.
+3. **About you** — the areas you like, why you want to join, a school problem you want to
+   solve.
+4. **Proof of interest** (optional) — links to your work, a short note, or one image.
+5. **Leadership** — a yes/no question. If you answer yes, the form asks for the position,
+   your plan, your experience, the hours you can give, proof and a reference, and you must
+   agree to the leader rules.
+6. **Agreement** — you must tick the member rules box. The form will not send without it.
+
+The form saves to the `membershipRequests` collection with `status: 'pending'`. An admin or
+advisor reads it in **Admin → Registration forms** and marks it reviewed.
+
+Validation: the school email must end in the allowed school domain, and every required
+field is checked before sending. A 5 MB photo limit applies, and the photo is shrunk in the
+browser.
+
+### 7.2 Event sign-up (`/events`)
+
+Press **Register** on an event. The form asks for:
+
+- Full name
+- School email (checked against the school domain)
+- **Comp ID** (required)
+- Grade
+- Notes for the organisers (optional)
+
+Each sign-up is saved as one `registrations` document. Its id is
+`<eventId>__<email>`, so the database itself refuses a second sign-up with the same email.
+The event counter goes up by one inside a transaction and stops at the capacity.
+
+If the event is **members only** and you are not an approved member, the form shows
+"You need to be a member" with **Register** and **Sign in** buttons.
+
+The admin roster and the CSV export both include the Comp ID column.
+
+### 7.3 Contact form (`/contact`)
+
+Name, email, topic and message. It saves to `contact_messages` with `status: 'new'` and
+appears in **Admin → Inbox**.
+
+### 7.4 Photos on the About page
+
+An approved member can add a photo to an empty photo slot. The browser checks the file type
+(JPG, PNG or WebP) and the size, then makes a small JPEG. Every upload starts with
+`schoolApproved: false` and `status: 'pending'`. Only an admin or advisor can approve it in
+**Admin → Page photos**. Nothing is public before that.
+
+---
+
+## 8. Data in Firebase (Firestore)
+
+| Collection or document | What it holds | Who can read | Who can write |
+| --- | --- | --- | --- |
+| `members/{email}` | Name, grade, role, status, permissions, notification choices | The member, staff | The member (some fields), staff (all) |
+| `membershipRequests/{id}` | The registration form above | Staff and reviewers | Public create only, as `pending` |
+| `applications/{id}` | Old application records | Applicant, reviewers | Reviewer |
+| `events/{id}` | Title, date, place, capacity, members-only flag, counter | Everyone when published | Staff and permitted leaders |
+| `registrations/{eventId}__{email}` | Name, email, Comp ID, grade, notes | Staff, the person who signed up | Public create for an open event |
+| `news/{id}` | Announcements | Everyone when published | Staff and permitted leaders |
+| `activities/{id}` | Past activities | Everyone when published | Staff and permitted leaders |
+| `hallOfFame/{id}` | Awards and results | Everyone when published | Staff and permitted leaders |
+| `leaders/{id}` | Public leader cards (no emails) | Everyone when published | Admin |
+| `photos/{id}` | Approved and pending photos | Public only when approved | Approved members upload, staff review |
+| `settings/branding` | The club logo | Everyone | Admin |
+| `pages/about` | The About page text | Everyone | Admin |
+| `contact_messages/{id}` | Messages from the contact form | Staff | Public create, staff update |
+
+### What the rules protect
+
+- **No passwords are stored by the app.** School accounts use Microsoft sign-in.
+- **School domain gate.** The client checks `VITE_ALLOWED_SCHOOL_DOMAIN`. The rules check
+  the same domain in `isSchoolAccount()`. Change both together.
+- **Membership gate.** Only `status == 'approved'` unlocks members-only events.
+- **Roster privacy.** Student emails are readable only by staff, or by the student who
+  signed up. They never appear on public pages.
+- **Media consent.** A student name or photo shows only with `schoolApprovedMedia`.
+- **Photo approval.** The rules repeat the file type and size checks. A photo needs staff
+  approval before it is public.
+- **Default deny.** Anything not listed above is closed.
+
+---
+
+## 9. Admin page
+
+Open `/admin` as an admin or advisor. Tabs:
+
+| Tab | What it does |
+| --- | --- |
+| Overview | Counts: pending requests, members, leaders, upcoming events, sign-ups, unread messages |
+| Applications | Old application records: read, approve or reject |
+| Registration forms | The new membership form: read each answer, mark reviewed |
+| Members | Change role, status, leadership title, media consent and the six permissions |
+| Events | Create, edit, publish, set capacity and members-only, see attendees |
+| Registrations | Roster for one event, with CSV export (includes Comp ID) |
+| Content | News, Activities, Hall of Fame and public leader cards |
+| About page | Edit every heading, paragraph, card, FAQ answer and the closing text |
+| Page photos | Approve or reject photos sent from the About page |
+| Branding | Upload a logo (max 150 KB) or paste a link. The logo shows in the menu, footer and browser tab |
+| Inbox | Contact messages: new, read, resolved |
+
+Sample content is not loaded by default. If you want the old sample events and awards for a
+test, the Overview tab has a loader; do not use it on the live site.
+
+---
+
+## 10. Leader workspace (`/leader`)
+
+A student leader sees only the modules their permissions allow:
+
+Overview · Events · Registrations · News · Activities · Hall of Fame · Applications
+
+There is no admin access from this page, and the database rules repeat each check.
+
+---
+
+## 11. Environment variables
+
+Copy `.env.example` to `.env`. Only names that start with `VITE_` reach the browser.
 
 ```env
-VITE_FIREBASE_API_KEY=...
+VITE_FIREBASE_API_KEY=
 VITE_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
 VITE_FIREBASE_PROJECT_ID=your-project-id
 VITE_FIREBASE_STORAGE_BUCKET=your-project.appspot.com
-VITE_FIREBASE_MESSAGING_SENDER_ID=...
-VITE_FIREBASE_APP_ID=...
+VITE_FIREBASE_MESSAGING_SENDER_ID=
+VITE_FIREBASE_APP_ID=
 
-# Comma-separated school domains. Empty = no gate (local testing only).
 VITE_ALLOWED_SCHOOL_DOMAIN=westminsterschool.ae
-
 VITE_SAFEGUARDING_CONTACT=nexus@westminsterschool.ae
 VITE_CLUB_EMAIL=nexus@westminsterschool.ae
 ```
 
-Restart `npm run dev` after changing `.env`.
+Restart `npm run dev` after you change `.env`. Never commit `.env`.
 
-> **Important:** change the domain in two places so the browser and the database agree —
-> `VITE_ALLOWED_SCHOOL_DOMAIN` and the `isSchoolAccount()` pattern in `firestore.rules`.
+---
 
-### 4.3 Deploy the rules
+## 12. Connect Firebase
+
+1. Go to <https://console.firebase.google.com> and create a project.
+2. Add a **Web app** (`</>`). Copy the values into `.env`.
+3. **Build → Authentication → Get started** and enable **Microsoft**.
+   - Make an app registration in Microsoft Entra ID (Azure AD).
+   - Add the redirect address that the Firebase console shows.
+   - Paste the client ID and secret into Firebase.
+4. **Build → Firestore Database → Create database**. Pick production mode and a region
+   near Dubai, for example `europe-west1`.
+5. Add your site domains in **Authentication → Settings → Authorized domains**:
+   `localhost` and `mahmoudmobarak.github.io`.
+6. Deploy the rules:
 
 ```bash
 npm install -g firebase-tools
 firebase login
-firebase use --add            # select your project
+firebase use --add
 npm run deploy:rules
 ```
 
-### 4.4 Create the first administrator
-
-There is deliberately no public "make me admin" path.
-
-1. Sign in to the site once with the school account that will manage the club.
-2. In **Firestore → Data**, open the `members` collection.
-3. Create a document whose **ID is the full email address** (for example
-   `urwah.m@westminsterschool.ae`), with these fields:
+7. Create the first admin by hand. Sign in once, then in **Firestore → Data → members**
+   create a document whose **id is the full school email**, for example
+   `urwah.m@westminsterschool.ae`:
 
 ```json
 {
@@ -212,197 +353,124 @@ There is deliberately no public "make me admin" path.
 }
 ```
 
-Reload the site. The **Admin page** link appears in the user menu.
-
-Repeat with `"role": "advisor"` for teacher coordinators. They get the same access and an
-extra safeguarding view.
-
-### 4.5 Seed the launch content
-
-Sign in as an admin → **Admin → Overview → Load sample content**. This writes the sample
-events, activities, Hall of Fame entries and leader cards from `src/data/seed.js` into
-Firestore. Member and application sample records are **not** written, to keep real data clean.
-Edit or delete every sample record before launch.
+Reload the site. The **Admin page** link appears in the user menu. Use `"role": "advisor"`
+for a teacher coordinator.
 
 ---
 
-## 5. Data model
+## 13. Deploy
 
-| Collection | Document id | Who can read | Who can write |
-| --- | --- | --- | --- |
-| `members/{email}` | school email | Self, admins, advisors | Self (name, grade, preferences) · staff (all fields) |
-| `applications/{id}` | generated | Applicant, reviewers, staff | Signed-in applicant creates `pending` · reviewers decide |
-| `events/{id}` | generated | Public (published only) | Admin, advisor, `canManageEvents` leader |
-| `registrations/{eventId}__{email}` | deterministic | Staff, `canViewRegistrations`, the registrant | Public create (published, open event) |
-| `news/{id}` | generated | Public when published | Admin, advisor, `canManageNews` |
-| `activities/{id}` | generated | Public when published | Admin, advisor, `canManageActivities` |
-| `hallOfFame/{id}` | generated | Public when published | Admin, advisor, `canManageHallOfFame` |
-| `leaders/{id}` | generated | Public when published | Admin, advisor |
-| `settings/branding` | fixed | Public | Admin, advisor |
-| `pages/about` | fixed | Public | Admin, advisor |
-| `photos/{id}` | generated | Public when `schoolApproved == true` | Approved members upload · staff approve |
-| `contact_messages/{id}` | generated | Staff only | Public create · staff update |
+### GitHub Pages (current setup)
 
-Key fields:
+`.github/workflows/deploy.yml` builds the site and publishes `dist` on every push to `main`.
+The workflow also copies `index.html` to `404.html`, so a deep link such as `/events` still
+loads the app.
 
-```js
-// events
-{ title, summary, description, type, date, endDate, time, location,
-  membersOnly, capacity, registrationCount, allowDuplicate, status }
+Because the site is a project site under `mahmoudmobarak.github.io`, the app is served from
+`/nexus-club-frontend/`. Two places hold that path:
 
-// members
-{ email, fullName, grade, role, status, leadershipTitle, accessPermissions,
-  schoolApprovedMedia, notifications, displayPreferences }
+- `vite.config.js` → `base: '/nexus-club-frontend/'`
+- `src/App.jsx` → `basename={import.meta.env.BASE_URL}`
 
-// applications
-{ fullName, email, grade, track, preferredRole, interests[], skills, motivation, status }
-```
+If you rename the repository, change the `base` value and push again. Image paths follow the
+same base, so the robot and the favicon keep working.
 
-### Security highlights
+### Other hosts
 
-- **No custom passwords.** Only Google and Microsoft OAuth. The app never stores a password.
-- **Email domain gate** in the client (`VITE_ALLOWED_SCHOOL_DOMAIN`) and in
-  `firestore.rules` (`isSchoolAccount()`).
-- **Membership gate.** `members/{email}.status === 'approved'` unlocks members-only events.
-  Non-members can still browse, apply and register for open events.
-- **Route guards and rules together.** `/admin` checks `role === 'admin' || 'advisor'` in
-  `ProtectedRoute`, and the same check runs in `firestore.rules`. `/leader` renders only the
-  modules enabled in `accessPermissions`, and rules repeat each permission check.
-- **Roster privacy.** Registration documents are readable only by staff, leaders with
-  `canViewRegistrations`, or the person who signed up. Student emails are never rendered on
-  public pages.
-- **Duplicate sign-ups.** The registration document id is `<eventId>__<email>`, so a second
-  sign-up for the same email cannot be created. The event counter increments in a transaction,
-  and the rules allow only a single +1 increment up to capacity.
-- **Media consent.** Public names and photographs are gated behind `schoolApprovedMedia`.
-  Withholding the flag shows "Withheld — media consent pending" instead of a student name.
-- **Photo approval.** About page uploads always start with `schoolApproved: false` and
-  `status: 'pending'`. The client checks JPG/PNG/WebP and a 5 MB input limit, then shrinks the
-  photo to a 300 KB JPEG data URL. `firestore.rules` repeats the type and size checks. Only an
-  admin or advisor can set `schoolApproved: true`.
+- **Netlify or Cloudflare Pages:** build command `npm run build`, output folder `dist`.
+  `public/_redirects` already sends every path to `index.html`.
+- **Firebase Hosting:** `firebase.json` is ready. Set `"public": "dist"` and run
+  `firebase deploy --only hosting`.
 
 ---
 
-## 6. Pages
-
-| Route | Access | What it does |
-| --- | --- | --- |
-| `/` | Public | Navy hero, tagline, mission, targets, pillars, upcoming events, activities, Hall of Fame |
-| `/about` | Public | Hero with robot artwork, the "By the School Community" principle, an events scroll strip, done activities, a memories photo wall with upload, FAQ and closing call |
-| `/apply` | Public page · form needs school sign-in | Full application form (Grades 7–13, track, leadership role, interests, skills, motivation) → `applications` with `pending`, plus a status guide |
-| `/events` | Public | Filterable calendar, dual registration (open vs members-only), capacity, duplicate protection |
-| `/activities` | Public | Filterable archive with outcomes and highlights |
-| `/leaders` | Public | Presidents, teacher coordinators, heads and open positions, media-gated |
-| `/hall-of-fame` | Public | Navy and gold awards, categories, media-gated recipients |
-| `/contact` | Public | Three contact routes and a form → `contact_messages` |
-| `/settings` | Signed in | Membership status, role, permissions, notifications, display preferences, sign out |
-| `/leader` | Approved leader, admin or advisor | Only the enabled modules |
-| `/admin` | Admin or advisor only | Overview, applications, members and permissions, events, registrations, content, inbox |
-| `*` | Public | 404 page |
-
-### Leader permissions
-
-Each maps to one workspace module and one Firestore rule check:
-
-`canManageEvents` · `canManageNews` · `canManageActivities` · `canManageHallOfFame` ·
-`canViewRegistrations` · `canReviewApplications`
-
-### Admin page modules
-
-1. **Overview** — pending applications, approved members, active leaders, upcoming events,
-   total registrations, unread messages, sample content loader.
-2. **Applications** — filter, search, read the full submission, approve (creates or updates
-   `members/{email}` with `status: 'approved'`) or reject.
-3. **Members** — status (`approved` / `pending` / `suspended`), role (`member` / `leader` /
-   `admin` / `advisor`), leadership title, media consent, and the six permission toggles.
-4. **Events** — create, edit, publish/unpublish, set `membersOnly` and capacity, view attendee
-   lists and export CSV.
-5. **Registrations** — per-event roster and CSV export.
-6. **Content** — news, past activities, Hall of Fame entries and public leader cards.
-7. **About page** — six tabs: Hero, Hero art, Principle, Memories, FAQ and Closing. Edit every
-   heading, paragraph, focus card, photo caption and question. Add, remove and reorder list
-   items. The hero art image link accepts `/media/mascot.png`; leave it empty for the built-in
-   drawing. Changes go live on save. Reset restores the original text.
-8. **Page photos** — approve or reject photos uploaded from the About page. Approving is the only
-   way a photo becomes public.
-9. **Branding** — upload a logo file (max 150 KB) or paste an image link. The logo appears in the
-   navbar, the footer and the browser tab. A reset button restores the default Nexus mark.
-10. **Inbox** — contact messages with `new` / `read` / `resolved` states.
-
----
-
-## 7. Deployment — Cloudflare Pages
-
-### Option A: Git integration (recommended)
-
-1. Push the repository to GitHub or GitLab.
-2. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git**.
-3. Build settings:
-   - **Framework preset:** Vite
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-   - **Node version:** 20 or later (set `NODE_VERSION=20` if asked)
-4. **Environment variables** (Production *and* Preview): add every `VITE_*` value from `.env`.
-5. Deploy, then add the `*.pages.dev` domain to **Firebase → Authentication → Authorized
-   domains**.
-
-`public/_redirects` already contains the SPA fallback:
+## 14. Project structure
 
 ```
-/*  /index.html  200
+.
+├── index.html
+├── package.json
+├── vite.config.js              # base path for GitHub Pages
+├── tailwind.config.js          # navy / cyan / gold tokens
+├── firebase.json               # Firestore rules + hosting
+├── firestore.rules             # all security rules
+├── .env.example
+├── .github/workflows/deploy.yml
+├── public/
+│   ├── favicon.svg
+│   ├── _redirects
+│   └── media/mascot.png        # the club robot
+└── src/
+    ├── main.jsx                # app start
+    ├── App.jsx                 # routes
+    ├── index.css               # theme, glass panels, base styles
+    ├── context/
+    │   ├── AuthContext.jsx     # sign-in, member record, role helpers
+    │   └── SiteSettingsContext.jsx
+    ├── lib/
+    │   ├── firebase.js         # Firebase start, or preview mode
+    │   ├── api.js              # one data layer for Firestore and preview
+    │   ├── constants.js        # club facts, roles, permissions, options
+    │   └── utils.js            # dates, validation, photo tools, CSV
+    ├── data/
+    │   ├── aboutDefaults.js    # default About page text
+    │   ├── content.js          # longer copy
+    │   └── seed.js             # empty content lists + demo accounts
+    ├── hooks/useUpcomingEvents.js
+    ├── components/
+    │   ├── Layout.jsx          # the glass page shell
+    │   ├── Navbar.jsx          # menu, user menu, mobile drawer
+    │   ├── Footer.jsx
+    │   ├── MemberGate.jsx      # "You need to be a member" pop-up
+    │   ├── SignInModal.jsx
+    │   ├── ProtectedRoute.jsx
+    │   ├── ClubLogo.jsx
+    │   ├── RobotArt.jsx        # robot image or built-in drawing
+    │   ├── PhotoUpload.jsx
+    │   ├── AboutEditor.jsx
+    │   ├── BrandingPanel.jsx
+    │   ├── PhotosPanel.jsx
+    │   ├── RequestsPanel.jsx   # admin: registration forms
+    │   ├── panels.jsx          # admin and leader modules
+    │   └── ui.jsx              # buttons, cards, fields, modal, tabs
+    └── pages/
+        ├── About.jsx           ├── Leaders.jsx
+        ├── Register.jsx        ├── HallOfFame.jsx
+        ├── Events.jsx          ├── Contact.jsx
+        ├── Activities.jsx      ├── Leader.jsx
+        ├── Admin.jsx           ├── NotFound.jsx
+        ├── Apply.jsx           # not routed any more
+        └── Settings.jsx        # not routed any more
 ```
-
-### Option B: Direct upload
-
-```bash
-npm run build
-npx wrangler pages deploy dist --project-name nexus-club
-```
-
-### After the first deploy
-
-1. Check the header shows no "Preview mode" strip (it only appears when Firebase is missing).
-2. Sign in with the admin school account and confirm `/admin` opens.
-3. Sign in with a normal school account and confirm `/admin` is blocked and `/leader` explains
-   why.
-4. Open `/events` in a private window, register for an open event, then confirm the count went
-   up and a second registration with the same email is refused.
-5. Send a test message from `/contact` and confirm it appears in **Admin → Inbox**.
 
 ---
 
-## 8. Maintenance notes
+## 15. Commands
 
-- **School year copy.** Dates, targets and phase text live in `src/data/content.js` and
-  `src/data/seed.js`. Events and awards are edited from the admin page, not in code.
-- **School domain.** Update `VITE_ALLOWED_SCHOOL_DOMAIN` and `isSchoolAccount()` in
-  `firestore.rules` together, then redeploy the rules.
-- **About page text.** Change it in **Admin → About page**. The saved copy lives in
-  `pages/about`; if the document is missing, the page uses `src/data/aboutDefaults.js`.
-- **Logo.** Change it in **Admin → Branding**. The value is stored in `settings/branding`, so no
-  redeploy is needed. Small files are stored in the document as a data URL; larger images should
-  be hosted elsewhere and linked. Do not use student photographs in the logo.
-- **Contact addresses.** `VITE_CLUB_EMAIL` and `VITE_SAFEGUARDING_CONTACT` feed the footer
-  and the contact page.
-- **Images.** Leader cards use initials only. About page photos are uploaded with a consent tick,
-  start unapproved, and need an admin or advisor to approve them in **Admin → Page photos**. Photos
-  are stored as small JPEG data URLs in `photos`, so keep the 300 KB limit. Move to Firebase
-  Storage if the club needs large photo sets.
-- **Safeguarding.** The footer carries a permanent safeguarding notice and advisor contact.
-  Student names and photographs are gated by `schoolApprovedMedia`. Do not remove these gates.
-- **Exports.** Attendee CSV files contain personal data. Store them in school systems only and
-  delete them after the event.
-
----
-
-## 9. Scripts
-
-| Command | Purpose |
+| Command | What it does |
 | --- | --- |
-| `npm run dev` | Local dev server on `127.0.0.1:5173` |
-| `npm run build` | Production build into `dist/` |
-| `npm run preview` | Preview the production build on `127.0.0.1:4173` |
-| `npm run deploy:rules` | Deploy `firestore.rules` with the Firebase CLI |
+| `npm run dev` | Start the local site on `127.0.0.1:5173` |
+| `npm run build` | Make the production build in `dist/` |
+| `npm run preview` | Look at the production build on `127.0.0.1:4173` |
+| `npm run deploy:rules` | Send `firestore.rules` to Firebase |
+
+There is no automated test suite.
+
+---
+
+## 16. Things to know
+
+- **Firebase is not connected yet.** The live site runs in preview mode, so sign-in and the
+  database are simulated in your browser. Add the `.env` values to make it real.
+- **Preview data is per browser.** Another device starts fresh. To clear it, remove the
+  `nexus:data:v2` key in the browser storage, or use the demo-data reset in the app.
+- **The old pages `Apply.jsx` and `Settings.jsx` are not linked.** `/apply` goes to
+  `/register`, and `/settings` goes to `/`. The files stay for reference.
+- **Do not remove the consent and approval checks.** They protect students.
+- **CSV files hold personal data.** Keep attendee lists in school systems, and delete them
+  after the event.
+- **School domain.** If the school domain changes, update `VITE_ALLOWED_SCHOOL_DOMAIN` and
+  `isSchoolAccount()` in `firestore.rules`, then deploy the rules again.
 
 ---
 
